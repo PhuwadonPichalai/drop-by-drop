@@ -705,7 +705,7 @@ function draw(){
   }
   for(y=0;y<GH;y++)for(x=0;x<GW;x++){i=y*GW+x;
     gX[i]=((x<GW-1?bA[i+1]:0)-(x>0?bA[i-1]:0))*.5;gY[i]=((y<GH-1?bA[i+GW]:0)-(y>0?bA[i-GW]:0))*.5;}
-  var d=pImg.data,sx=GW/RW,sy=GH/RH,K=2.4,lx=-.45,ly=-.6,lz=.66,hx=lx*.5,hy=ly*.5,hz=(lz+1)*.5,hl=Math.hypot(hx,hy,hz);hx/=hl;hy/=hl;hz/=hl;
+  var d=pImg.data,sx=GW/RW,sy=GH/RH,K=1.6,lx=-.45,ly=-.6,lz=.66,hx=lx*.5,hy=ly*.5,hz=(lz+1)*.5,hl=Math.hypot(hx,hy,hz);hx/=hl;hy/=hl;hz/=hl;
   for(var py=0;py<RH;py++){
     var fy=(py+.5)*sy-.5,iy=Math.floor(fy),ty=fy-iy,y0=Math.max(0,iy),y1=Math.min(GH-1,iy+1);
     for(var px=0;px<RW;px++){
@@ -718,8 +718,8 @@ function draw(){
       var r=(ma*cR[a]+mb*cR[b]+mc*cR[c]+me*cR[e])/mt,g=(ma*cG[a]+mb*cG[b]+mc*cG[c]+me*cG[e])/mt,bl=(ma*cB[a]+mb*cB[b]+mc*cB[c]+me*cB[e])/mt;
       var nx=-(wa*gX[a]+wb*gX[b]+wc*gX[c]+we*gX[e])*K,ny=-(wa*gY[a]+wb*gY[b]+wc*gY[c]+we*gY[e])*K,nl=Math.sqrt(nx*nx+ny*ny+1);
       nx/=nl;ny/=nl;var nz=1/nl;
-      var dif=Math.max(0,nx*lx+ny*ly+nz*lz),sp=Math.max(0,nx*hx+ny*hy+nz*hz);sp=sp*sp;sp=sp*sp;sp=sp*sp;sp=sp*sp*sp*.26;
-      var sh=.97+.05*dif;
+      var dif=Math.max(0,nx*lx+ny*ly+nz*lz),sp=Math.max(0,nx*hx+ny*hy+nz*hz);sp=sp*sp;sp=sp*sp;sp=sp*sp;sp=sp*sp*sp*.04;
+      var sh=1+.045*(dif-lz); // a flat area keeps exactly its true colour; only slopes shade a little
       d[o]=Math.min(255,r*sh+255*sp);d[o+1]=Math.min(255,g*sh+255*sp);d[o+2]=Math.min(255,bl*sh+255*sp);
       var al=(A-0.02)/0.025;d[o+3]=al>=1?255:al*al*(3-2*al)*255;
     }
