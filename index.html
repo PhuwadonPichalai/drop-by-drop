@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drop by drop</title>
+<meta name="claude:search" content="A paint-mixing colour game with sound. Drop paint from glossy jars onto a ceramic dish in small, normal or big drops (or hold to pour), push and fold it with a palette knife that spreads paint like a real one, and match the target colour. A square of the target sits in the dish and a seamless strip beside it compares the target with your mix; press Done for a score, stars, confetti and the recipe. Minimal off-white look with a stone-grey tray that fills a desktop screen with the dish beside a control column and stacks on phones, similar to colour-matching puzzle games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@1,9..144,600;1,9..144,700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: warm cream studio bench, ceramic dish as the stage, the target colour softly tints the room. */
+:root{
+  --bg:#f3ede3; --surface:#fffdf9; --line:#e7dfd2; --ink:#231d18; --muted:#7a6f63; --accent:#f5b63a; --accent2:#e8902a; --t:#bc8391;
+  --display:"Fraunces",Georgia,serif; --ui:"Outfit",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(1100px 520px at 50% -140px,color-mix(in srgb,var(--t) 38%,transparent),transparent 70%),radial-gradient(rgba(70,45,20,.07) 1px,transparent 1.3px) 0 0/18px 18px,var(--bg);color:var(--ink);font-family:var(--ui);-webkit-tap-highlight-color:transparent;transition:background-color .6s}
+h1,h2,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+<style>
+.app{max-width:780px;margin:0 auto;padding:16px 18px 22px;display:flex;flex-direction:column;gap:14px;min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:38px;height:38px;flex:none}
+.brand h1{font-family:var(--display);font-style:italic;font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1}
+.round{display:inline-block;margin-top:4px;font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.04em}
+.tr{display:flex;gap:8px}
+.xp{display:flex;align-items:center;gap:8px;margin-left:18px;margin-right:auto}
+.xpl{font-size:12px;font-weight:600;background:var(--ink);color:#fff;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.xpbar{position:relative;width:140px;height:10px;border-radius:99px;background:#dedbd3;box-shadow:inset 0 0 0 1.5px #8f8a7f;overflow:hidden}
+.xpbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;box-shadow:inset 0 0 0 1.5px rgba(150,90,10,.35);background:linear-gradient(90deg,#f5b63a,#e8902a);transition:width .6s cubic-bezier(.3,1,.5,1)}
+.xpn{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+@media (max-width:640px){.xp{margin-left:10px}.xpbar{width:64px}.xpn{display:none}}
+@media (max-width:400px){.xp{display:none}}
+.chip{display:flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;box-shadow:0 2px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.chip:hover{transform:translateY(-1px);box-shadow:0 3px 0 var(--line)}
+.chip:active{transform:translateY(1px);box-shadow:0 1px 0 var(--line)}
+.chip.ic{width:38px;padding:0;justify-content:center;font-weight:700}
+.chip svg{width:17px;height:17px}
+.chips{display:flex;justify-content:center;gap:8px}
+#pickInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media (max-width:520px){.bookTxt{display:none}.brand h1{font-size:22px}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><g style="mix-blend-mode:multiply"><path d="M14 6c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z" fill="#f5c91a"/><path d="M26 6c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z" fill="#e0407e" opacity=".85"/><path d="M20 15c5 7 9 11 9 16a9 9 0 0 1-18 0c0-5 4-9 9-16z" fill="#2f6fe0" opacity=".8"/></g></svg>
+    <div><h1>Drop by drop</h1><span class="round" id="roundLbl">ROUND 1</span></div>
+    <div class="xp" id="xpBox" title="Your player level"><span class="xpl" id="xpLv">Lv 1</span><span class="xpbar"><i id="xpFill"></i></span><span class="xpn" id="xpNum">0/80</span></div>
+  </div>
+  <div class="tr">
+    <button class="chip ic" id="soundBtn" type="button" aria-label="Sound on" aria-pressed="true">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor" fill-opacity=".15"/><path id="sWaves" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10"/><path id="sMute" d="M13 8l4 4M17 8l-4 4" style="display:none"/></svg>
+    </button>
+    <button class="chip" id="levelsBtn" type="button" aria-label="Levels"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.3"/><rect x="9" y="2" width="5" height="5" rx="1.3"/><rect x="2" y="9" width="5" height="5" rx="1.3"/><rect x="9" y="9" width="5" height="5" rx="1.3"/></svg><span class="bookTxt">Levels</span></button>
+    <button class="chip" id="bookBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="5" height="11" rx="1.5" fill="#f2b63c" transform="rotate(-14 4.5 8.5)"/><rect x="5.5" y="2.5" width="5" height="11" rx="1.5" fill="#e0607a"/><rect x="9" y="3" width="5" height="11" rx="1.5" fill="#4f7fe0" transform="rotate(14 11.5 8.5)"/></svg><span class="bookTxt">Swatch book</span></button>
+    <button class="chip ic" id="helpBtn" type="button" aria-label="How to play">?</button>
+  </div>
+</header>
+
+<section class="card" aria-label="Target colour">
+<style>
+.card{position:relative;display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:14px 16px;box-shadow:0 10px 30px -18px rgba(60,35,10,.35)}
+.card .sw{width:70px;height:70px;border-radius:18px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -8px 14px rgba(0,0,0,.08);transition:background .5s}
+.card .info{flex:1;min-width:0}
+.card .eb{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.card .nm{font-family:var(--display);font-style:italic;font-size:25px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+.card .meta{display:flex;gap:8px;align-items:center;margin-top:4px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.card .hex{background:var(--bg);padding:2px 8px;border-radius:7px;color:var(--ink)}
+.card .best{display:flex;align-items:center;gap:4px}
+.card .best svg{width:13px;height:13px}
+.card .acts{display:flex;flex-direction:column;gap:6px}
+.card .acts .chip{height:34px;font-size:13px;padding:0 12px}
+.card.pop .sw{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@media (max-width:520px){.card .acts .lbl{display:none}.card .acts .chip{width:34px;padding:0;justify-content:center}}
+</style>
+  <div class="sw" id="tSw"></div>
+  <div class="info">
+    <div class="eb">Match this colour</div>
+    <div class="nm" id="tName">–</div>
+    <div class="meta"><span class="hex" id="tHex">#000000</span><span class="best"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l2 4.2 4.6.6-3.4 3.2.9 4.5L8 11.8 3.9 14l.9-4.5L1.4 6.3 6 5.7z" fill="#f5b63a"/></svg><span id="tBest">–</span></span></div>
+  </div>
+  <div class="acts">
+    <button class="chip" id="shuffleBtn" type="button" aria-label="New colour"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4h3l6 8h3M2 12h3l1.5-2M9.5 6 11 4h3M12 2l2 2-2 2M12 10l2 2-2 2"/></svg><span class="lbl">New colour</span></button>
+    <button class="chip" id="pickBtn" type="button" aria-label="Pick a colour"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="#999" stroke-width="1"/><path d="M8 1a7 7 0 0 1 0 14z" fill="#e05a47"/><path d="M8 15A7 7 0 0 1 1 8h7z" fill="#3b6fd4"/><path d="M1 8a7 7 0 0 1 7-7v7z" fill="#f2c230"/></svg><span class="lbl">Pick a colour</span></button>
+  </div>
+  <input type="color" id="pickInput" aria-label="Choose your own target colour" value="#bc8391">
+</section>
+
+<section class="stage" aria-label="Mixing dish">
+<style>
+.stage{display:flex;gap:12px;align-items:stretch}
+.dishWrap{position:relative;flex:1;min-width:0;height:clamp(300px,48vh,470px);background:radial-gradient(ellipse 75% 70% at 50% 46%,#ffffff 0,#fdfbf7 55%,#f3ece1 88%,#ebe2d4 100%);border:1px solid var(--line);border-radius:32px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;box-shadow:inset 0 2px 0 #fff,inset 0 -10px 24px rgba(120,90,50,.08),0 14px 34px -20px rgba(60,35,10,.4)}
+.dishWrap.dragging{cursor:grabbing}
+#dish{position:absolute;inset:0;width:100%;height:100%}
+.tsq{position:absolute;left:62%;top:50%;width:clamp(90px,22%,150px);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;transition:background .5s}
+.fall{position:absolute;left:0;top:0;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;pointer-events:none;z-index:2;box-shadow:inset 0 -3px 5px rgba(0,0,0,.25),inset 0 3px 4px rgba(255,255,255,.45);transition:transform .24s cubic-bezier(.55,0,1,.45)}
+.splash{position:absolute;border-radius:50%;border:3px solid;pointer-events:none;z-index:2;animation:spl .42s ease-out forwards}
+@keyframes spl{from{transform:translate(-50%,-50%) scale(.3);opacity:.85}to{transform:translate(-50%,-50%) scale(1.7);opacity:0}}
+.coach{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:14px;font-weight:500;color:var(--muted);pointer-events:none;transition:opacity .3s}
+.coach span#coachTxt{display:inline-block;background:rgba(255,253,249,.85);padding:5px 12px;border-radius:99px;border:1px solid var(--line)}
+.coach .ring{display:block;width:38px;height:38px;margin:0 auto 6px;border-radius:50%;border:3px dashed #d8cdbd;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.knife{position:absolute;left:0;top:0;width:56px;height:230px;pointer-events:none;transform-origin:28px 170px;filter:drop-shadow(6px 10px 6px rgba(0,0,0,.22));transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.dishWrap.dragging .knife,.dishWrap.anim .knife{transition:none}
+.halfChunk{position:absolute;top:0;pointer-events:none;z-index:1}
+.strip{width:clamp(54px,12vw,90px);flex:none;border-radius:32px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px var(--line),0 14px 34px -20px rgba(60,35,10,.4);background:var(--surface)}
+.strip div{position:relative;flex:1;transition:background .25s}
+.strip .tag{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:rgba(255,253,249,.88);color:var(--ink);padding:3px 9px;border-radius:99px;white-space:nowrap}
+#sTarget .tag{top:10px}#sYou .tag{bottom:10px}
+@media (max-width:640px){.strip .tag{display:none}}
+#sYou.empty{background:repeating-linear-gradient(135deg,#f3eee6 0 8px,#fffdf9 8px 16px)}
+</style>
+  <div class="dishWrap" id="dishWrap">
+    <canvas id="dish"></canvas>
+    <div class="tsq" id="tSq" aria-hidden="true"></div>
+    <div class="coach" id="coach"><span class="ring"></span><span id="coachTxt">Add some paint</span></div>
+    <svg class="knife" id="knife" viewBox="0 0 56 230" aria-hidden="true">
+      <defs>
+        <linearGradient id="kMetal" x1="0" x2="1"><stop offset="0" stop-color="#8d96a0"/><stop offset=".42" stop-color="#f7f8fa"/><stop offset=".58" stop-color="#cfd5db"/><stop offset="1" stop-color="#77808a"/></linearGradient>
+        <linearGradient id="kWood" x1="0" x2="1"><stop offset="0" stop-color="#6b3b1c"/><stop offset=".45" stop-color="#b06a35"/><stop offset="1" stop-color="#5a2f14"/></linearGradient>
+        <clipPath id="kTipClip"><path d="M28 0C16 14 14 42 22 70h12c8-28 6-56-6-70z"/></clipPath>
+      </defs>
+      <path d="M28 0C16 14 14 42 22 70h12c8-28 6-56-6-70z" fill="url(#kMetal)" stroke="#69717a" stroke-width=".8"/>
+      <path d="M28 4v62" stroke="#fff" stroke-width="1" opacity=".5"/>
+      <rect id="kLoad" x="0" y="0" width="56" height="34" clip-path="url(#kTipClip)" fill="transparent"/>
+      <path d="M26 70h4l.8 44h-5.6z" fill="url(#kMetal)" stroke="#69717a" stroke-width=".6"/>
+      <rect x="22.5" y="112" width="11" height="13" rx="2" fill="#bcc3ca" stroke="#7a838c" stroke-width=".6"/>
+      <path d="M22 124h12l2 92a8 8 0 0 1-16 0z" fill="url(#kWood)"/>
+      <path d="M25 130l.6 80" stroke="#fff" stroke-width="2" opacity=".18" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="strip" aria-label="Target colour above, your mix below">
+    <div id="sTarget"><span class="tag">Target</span></div>
+    <div id="sYou" class="empty"><span class="tag">Yours</span></div>
+  </div>
+</section>
+
+<section aria-label="Paint jars">
+<style>
+.sizes{display:flex;align-items:center;justify-content:center;gap:10px;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px;box-shadow:0 2px 0 var(--line)}
+.seg button{border:0;background:none;height:30px;padding:0 12px;border-radius:99px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;transition:background .15s,color .15s}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg i{display:block;border-radius:50%;background:currentColor}
+.jars{display:grid;grid-template-columns:repeat(9,1fr);gap:10px 6px;max-width:620px;margin:2px auto 0;width:100%}
+@media (max-width:560px){.jars{grid-template-columns:repeat(5,1fr);max-width:360px}}
+.jar{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;padding:4px 0;background:none;border-radius:16px}
+.jar .p{position:relative;width:52px;height:52px;border-radius:50%;box-shadow:inset 0 -6px 10px rgba(0,0,0,.28),inset 0 5px 7px rgba(255,255,255,.4),0 7px 10px -5px rgba(0,0,0,.4);transition:transform .15s cubic-bezier(.3,1.6,.5,1)}
+.jar .p::before{content:"";position:absolute;left:18%;top:13%;width:30%;height:20%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1.5px);transform:rotate(-25deg)}
+.jar .p::after{content:"";position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;box-shadow:inset 0 2px 3px rgba(0,0,0,.18),0 1px 0 rgba(255,255,255,.35)}
+.jar:hover .p{transform:translateY(-3px) scale(1.04)}
+.jar:active .p{transform:scale(.86)}
+.jar .nm{font-size:11px;font-weight:500;color:var(--muted)}
+.jar .c{position:absolute;top:-2px;right:calc(50% - 34px);min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--ink);color:#fff;font-family:var(--mono);font-size:11px;display:none;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)}
+.jar.has .c{display:flex}
+.jar.bump .c{animation:bump .3s}
+@keyframes bump{50%{transform:scale(1.3)}}
+</style>
+  <div class="sizes"><span>Drop size</span><div class="seg" id="seg" role="group" aria-label="Drop size">
+    <button type="button" data-s="0.5" aria-pressed="false"><i style="width:6px;height:6px"></i>Small</button>
+    <button type="button" data-s="1" aria-pressed="true"><i style="width:9px;height:9px"></i>Normal</button>
+    <button type="button" data-s="2" aria-pressed="false"><i style="width:13px;height:13px"></i>Big</button>
+  </div></div>
+  <div class="jars" id="jars"></div>
+</section>
+
+<nav class="bar" aria-label="Actions">
+<style>
+.bar{display:flex;gap:9px;margin-top:auto}
+.btn{height:54px;border-radius:18px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 0 var(--line);transition:transform .1s,box-shadow .1s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 0 var(--line)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.icon{width:54px;flex:none}
+.btn.grow{flex:1}
+.btn.main{flex:1.3;background:linear-gradient(#ffd77f,var(--accent));border-color:#d99b22;box-shadow:0 4px 0 #c98a12;font-size:17px}
+.btn.main:hover:not(:disabled){box-shadow:0 5px 0 #c98a12}
+.btn.main:active:not(:disabled){box-shadow:0 1px 0 #c98a12}
+.btn.main.ready{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 4px 0 #c98a12,0 0 0 6px rgba(245,182,58,.25)}}
+.btn:disabled{opacity:.45}
+.btn svg{width:20px;height:20px}
+</style>
+  <button class="btn icon" id="undoBtn" type="button" aria-label="Undo"><svg viewBox="0 0 20 20" fill="none" stroke="#e8890c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h8a4 4 0 0 1 0 8H9"/><path d="M7 5 4 8l3 3"/></svg></button>
+  <button class="btn icon" id="clearBtn" type="button" aria-label="Wipe the dish"><svg viewBox="0 0 20 20" fill="none" stroke="#e0443a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h14M8 6V4h4v2M5 6l1 11h8l1-11"/></svg></button>
+  <button class="btn grow" id="halfBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="#2f6fe0" stroke-width="1.6"><circle cx="10" cy="10" r="7"/><path d="M10 3v14"/><path d="M10 3a7 7 0 0 1 0 14z" fill="#2f6fe0" fill-opacity=".25" stroke="none"/></svg>Toss half</button>
+  <button class="btn main" id="doneBtn" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>Done</button>
+</nav>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+<style>
+.sheet{position:fixed;inset:0;background:rgba(35,25,15,.45);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;animation:fade .2s}
+.sheet[hidden]{display:none}
+@media (max-width:560px){.sheet{align-items:flex-end}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(30px) scale(.97);opacity:0}}
+.sheet .in{position:relative;width:100%;max-width:460px;background:var(--surface);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:14px;animation:rise .35s cubic-bezier(.3,1.3,.5,1);box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.sheet .sc{display:flex;align-items:center;gap:14px}
+.sheet .sc b{font-family:var(--display);font-style:italic;font-size:68px;line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:1.6em}
+.sheet .sc .wd{font-size:20px;font-weight:600}
+.stars{display:flex;gap:3px;margin-top:4px}
+.stars svg{width:26px;height:26px}
+.stars path{fill:#e9e1d3;transition:fill .2s}
+.stars .on path{fill:#f5b63a}
+.stars .on{animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+.sheet .split{display:flex;height:90px;border-radius:20px;overflow:hidden}
+.sheet .split div{flex:1}
+.sheet .mt{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.sheet h2{font-size:14px;font-weight:600}
+.sheet .rec{display:flex;flex-wrap:wrap;gap:7px}
+.sheet .rc{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 10px 4px 5px;border-radius:99px;border:1px solid var(--line)}
+.sheet .rc i{width:18px;height:18px;border-radius:50%}
+.sheet .rc b{font-family:var(--mono);font-weight:500}
+.sheet .row{display:flex;gap:8px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:11}
+</style>
+  <div class="in" role="dialog" aria-modal="true" aria-labelledby="rScore">
+    <div class="sc"><b id="rScore">0</b><div><div class="wd" id="rWord"></div><div class="stars" id="rStars" aria-hidden="true"></div></div></div>
+    <p class="lvmsg" id="rLevel" hidden></p>
+    <div class="xpres" id="rXp"><div class="xprow"><span id="rXpLv">Lv 1</span><b id="rXpGain">+0 XP</b></div><span class="xpbar big"><i id="rXpFill"></i></span><p class="xpup" id="rXpUp" hidden></p></div>
+    <div class="split"><div id="rT"></div><div id="rY"></div></div>
+    <p class="mt" id="rMeta"></p>
+    <h2 id="rRecH">How the target was made</h2>
+    <div class="rec" id="rRec"></div>
+    <div class="row">
+      <button class="btn grow" id="retryBtn" type="button">Keep mixing</button>
+      <button class="btn main" id="nextBtn" type="button">Next colour</button>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="sheet" id="book" hidden>
+<style>
+.bk{max-height:65vh;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.bk .it{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.bk .sp{display:flex;height:66px;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.bk .sp i{flex:1}
+.bk .it b{font-family:var(--mono);font-weight:500}
+.bk .it span{color:var(--muted)}
+.emp{color:var(--muted);font-size:14px}
+.sheet .hd{display:flex;justify-content:space-between;align-items:center}
+.sheet .hd h2{font-family:var(--display);font-style:italic;font-size:22px}
+.x{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:18px;line-height:1}
+.help p{font-size:15px;line-height:1.55;color:var(--ink)}
+.help kbd{font-family:var(--mono);font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+</style>
+  <div class="in" role="dialog" aria-modal="true" aria-label="Swatch book">
+    <div class="hd"><h2>Swatch book</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <div class="bk" id="bookList"></div>
+  </div>
+</div>
+<div class="sheet" id="levels" hidden>
+<style>
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:10px;max-height:58vh;overflow:auto;padding:2px}
+.lt{position:relative;aspect-ratio:1;border-radius:14px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 4px;font-size:12px}
+.lt b{font-family:var(--mono);font-weight:500;background:rgba(255,255,255,.92);color:var(--ink);border-radius:99px;padding:1px 8px;font-size:12px}
+.lt .st{font-size:10px;letter-spacing:1px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);min-height:12px}
+.lt.lock{background:#eeede9;color:var(--muted);cursor:not-allowed}
+.lt.lock svg{width:16px;height:16px;margin-top:8px}
+.lt.cur{box-shadow:0 0 0 2px var(--ink)}
+.lvsub{font-size:13px;color:var(--muted)}
+.xpres{display:flex;flex-direction:column;gap:6px}
+.xprow{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600}
+.xprow b{font-family:var(--mono);font-weight:500;color:#c47a14}
+.xpbar.big{width:100%;height:12px}
+.xpup{margin:0;font-size:15px;font-weight:700;color:#c47a14;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+#freeBtn{flex:none}
+.sheet .sc b{min-width:2.05em}
+.lvmsg{font-size:14px;font-weight:600;margin:0;padding:8px 12px;border-radius:12px;background:#f1f0ed}
+.lvmsg.pass{background:#e8f3e6;color:#24622b}
+.lvmsg.fail{background:#f8ecea;color:#8a3226}
+</style>
+  <div class="in" role="dialog" aria-modal="true" aria-label="Levels">
+    <div class="hd"><h2>Levels</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <p class="lvsub" id="lvSub"></p>
+    <div class="lvgrid" id="lvGrid"></div>
+    <button class="btn grow" id="freeBtn" type="button">Free play</button>
+  </div>
+</div>
+<div class="sheet" id="help" hidden>
+  <div class="in help" role="dialog" aria-modal="true" aria-label="How to play">
+    <div class="hd"><h2>How to play</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+    <p>Tap a jar to drop paint into the dish, or hold it to keep pouring. New paint lands on the puddle that is already there. Pick Small drops to fine-tune at the end. Hold the knife by its handle and drag: the blade, just above your pointer, smears the paint along in one soft mass. Keep working it until the progress reaches 100% and the streaks are gone.</p>
+    <p>The square in the dish and the top of the strip show the target. The bottom of the strip shows your paint, edge to edge, so you can judge the match by eye.</p>
+    <p>Play through the levels: each one needs a minimum score to pass, and passing unlocks the next. Every level is the same colour for everyone, so you can race your friends. New colour and Pick a colour switch to free play.</p>
+    <p>Press Done when it looks right. Toss half removes half the paint so you can keep adjusting. Keys <kbd>1</kbd>–<kbd>9</kbd> add paint, <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> pick the drop size, <kbd>Z</kbd> undoes, <kbd>M</kbd> mutes.</p>
+  </div>
+</div>
+
+<style>
+/* Minimal theme: one typeface, flat surfaces, no ornament. The tray is a light, neutral stone grey so every
+   paint (white included) reads true against it. */
+:root{--bg:#f6f6f4;--surface:#fff;--line:#e8e7e3;--ink:#1b1b1a;--muted:#8a8984}
+body{background:var(--bg)}
+.brand{gap:8px}.brand svg{width:24px;height:24px}
+.brand h1,.card .nm,.sheet .sc b,.sheet .hd h2{font-family:var(--ui);font-style:normal;font-weight:600;letter-spacing:-.02em}
+.brand h1{font-size:19px}.round{font-size:10px;margin-top:2px}
+.chip,.chip:hover,.chip:active{box-shadow:none;transform:none}
+.chip{border-color:var(--line);height:36px}.chip.ic{width:36px}.chip:hover{background:#f1f0ed}
+.card{background:transparent;border:0;box-shadow:none;padding:0;gap:14px}
+.card .sw{width:60px;height:60px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.card .eb{font-size:10px;letter-spacing:.12em}.card .nm{font-size:21px}
+.card .hex{background:transparent;border:1px solid var(--line)}
+.dishWrap{background:radial-gradient(ellipse 85% 80% at 50% 42%,#f2f1ed 0,#ecebe6 60%,#e5e3dd 100%);border:1px solid #e0ded8;box-shadow:inset 0 1px 3px rgba(0,0,0,.05);border-radius:24px}
+.coach span#coachTxt{background:transparent;border:0;padding:0}
+.coach .ring{border-color:#d3d1ca}
+.strip{box-shadow:0 0 0 1px var(--line);border-radius:18px}
+.strip .tag{font-size:10px;font-weight:500;letter-spacing:.1em;background:rgba(255,255,255,.92)}
+.sizes{font-size:10px;font-weight:500}
+.seg{box-shadow:none;border-color:var(--line)}
+.seg button{height:28px;font-size:12px}
+.jar .p{width:44px;height:44px;box-shadow:inset 0 -3px 6px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.12)}
+.jar .p::before,.jar .p::after{display:none}
+.jar:hover .p{transform:translateY(-2px)}
+.jar .nm{font-size:10px}
+.jar .c{min-width:19px;height:19px;font-size:10px;right:calc(50% - 30px)}
+.btn,.btn:hover:not(:disabled),.btn:active:not(:disabled){box-shadow:none;transform:none}
+.btn{height:50px;border-radius:14px;font-size:15px;font-weight:500}
+.btn.icon{width:50px}
+.btn{white-space:nowrap;padding:0 10px}
+.btn:hover:not(:disabled){background:#f3f2ef}
+.btn:active:not(:disabled){transform:scale(.98)}
+.bar svg[stroke],.bar svg [stroke]{stroke:currentColor}.bar svg [fill]:not([fill=none]){fill:currentColor}
+.btn.main,.btn.main:hover:not(:disabled),.btn.main:active:not(:disabled){background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:none}
+.btn.main:hover:not(:disabled){background:#33332f}
+.btn.main.ready{animation:none}
+.btn.main:disabled{opacity:.25}
+.sheet{background:rgba(20,20,18,.35);backdrop-filter:blur(2px)}
+.sheet .in{border-radius:22px;box-shadow:0 20px 50px -20px rgba(0,0,0,.3)}
+.sheet .sc b{font-size:56px}
+.stars path{fill:#e8e7e3}.stars .on path{fill:var(--ink)}
+.knife{filter:drop-shadow(4px 8px 5px rgba(0,0,0,.18))}
+</style>
+<style>
+/* Layout. Phone: stacked, slim compare strip. Tablet: stacked, roomier. Desktop: big dish on the left, controls in a side column. */
+@media (min-width:641px) and (max-width:1023px){
+  .app{max-width:900px;padding:20px 24px 26px;gap:16px}
+  .stage{flex:1;min-height:380px}
+  .dishWrap{height:auto}
+  .strip{width:120px}
+}
+@media (min-width:1024px){
+  .app{max-width:1360px;padding:20px 28px 24px;display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "dish card" "dish cmp" "dish jars" "dish bar";column-gap:24px;row-gap:16px;height:100vh;min-height:680px}
+  .top{grid-area:top}
+  .card{grid-area:card}
+  .stage{display:contents}
+  .dishWrap{grid-area:dish;height:auto;min-height:0;border-radius:36px}
+  .strip{grid-area:cmp;width:auto;min-height:170px;border-radius:26px}
+  .strip .tag{font-size:12px}
+  section[aria-label="Paint jars"]{grid-area:jars;display:flex;flex-direction:column;gap:12px}
+  .jars{grid-template-columns:repeat(5,1fr);max-width:none;gap:12px 4px}
+  .bar{grid-area:bar;margin-top:0}
+  .card .acts .lbl{display:none}
+  .card .acts .chip{width:36px;height:36px;padding:0;justify-content:center}
+}
+@media (min-width:1024px) and (max-height:760px){
+  .jar .nm{display:none}
+  .jar .p{width:46px;height:46px}
+  .strip{min-height:120px}
+}
+@media (max-width:640px){.coach{font-size:12px;bottom:10px}}
+@media (max-width:380px){
+  .app{padding:12px 12px 16px;gap:11px}
+  .jar .p{width:44px;height:44px}
+  .card .sw{width:58px;height:58px}
+  .card .nm{font-size:21px}
+  .btn{height:50px;font-size:15px}
+  .btn.icon{width:50px}
+}
+</style>
+<script>
+(function(){
+"use strict";
+var PIG=[
+  {n:"Yellow",h:"#F5CF0A"},{n:"Ochre",h:"#D99A1E"},{n:"Red",h:"#D92B22"},
+  {n:"Magenta",h:"#D81C7A"},{n:"Violet",h:"#5B2BC4"},{n:"Blue",h:"#1C46B5"},
+  {n:"Teal",h:"#06A88E"},{n:"White",h:"#F8F7F3"},{n:"Black",h:"#1A1A1E"}
+];
+function h2r(h){h=h.replace("#","");return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16)})}
+function r2h(c){return "#"+c.map(function(v){return Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")}).join("").toUpperCase()}
+function lin(v){v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+function gam(v){v=v<=0.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-0.055;return Math.max(0,Math.min(255,v*255))}
+// Colour model (as in Colormatching): channels are sRGB 0..1; paint layers store ln(value), i.e. minus the
+// absorbance, so mixing on the dish is subtractive. A recipe's colour is 82% the geometric (subtractive) mix
+// plus 18% the plain average, which keeps mixes lively instead of muddy.
+function toLog(rgb){return rgb.map(function(v){return Math.log(Math.max(v/255,0.02))})}
+function fromLog(L){return [Math.min(255,Math.exp(L[0])*255),Math.min(255,Math.exp(L[1])*255),Math.min(255,Math.exp(L[2])*255)]}
+PIG.forEach(function(p){p.rgb=h2r(p.h);p.L=toLog(p.rgb)});
+
+// Paint mixing: weighted geometric mean of linear reflectance, so blue + yellow makes green.
+function mixRecipe(rec){
+  var n=0,ab=[0,0,0],li=[0,0,0];
+  rec.forEach(function(c,i){if(!c)return;n+=c;for(var j=0;j<3;j++){ab[j]+=PIG[i].L[j]*c;li[j]+=PIG[i].rgb[j]/255*c}});
+  if(!n)return null;
+  return ab.map(function(a,j){return Math.min(255,Math.max(0,(0.82*Math.exp(a/n)+0.18*li[j]/n)*255))});
+}
+function lab(c){
+  var r=lin(c[0]),g=lin(c[1]),b=lin(c[2]);
+  var x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
+  function f(t){return t>.008856?Math.cbrt(t):7.787*t+16/116}
+  x=f(x);y=f(y);z=f(z);return [116*y-16,500*(x-y),200*(y-z)];
+}
+function dE(a,b){var A=lab(a),B=lab(b);return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])}
+function nameFor(c){
+  var r=c[0]/255,g=c[1]/255,b=c[2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,h=0,l=(mx+mn)/2;
+  var s=d===0?0:d/(1-Math.abs(2*l-1));
+  if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}
+  var hues=["Red","Orange","Amber","Lime","Green","Jade","Cyan","Blue","Indigo","Violet","Magenta","Rose"];
+  var base=hues[Math.floor(((h+15)%360)/30)];
+  if(s<0.1)return l>.85?"Chalk":l>.6?"Pale Grey":l>.35?"Stone Grey":l>.15?"Graphite":"Ink";
+  var pre=l>.8?"Pale ":l>.65?"Soft ":l<.2?"Deep ":l<.35?"Dark ":"";
+  if(s<.35)pre=(l<.35?"Smoky ":"Dusty ");
+  return pre+base;
+}
+
+var $=function(i){return document.getElementById(i)};
+var cv=$("dish"),ctx=cv.getContext("2d"),wrap=$("dishWrap"),knife=$("knife"),kLoad=$("kLoad");
+
+// ---- Sound: everything is synthesised with Web Audio, no files ----
+var AC=null,master=null,noiseBuf=null,muted=false;
+try{muted=localStorage.getItem("dbd-muted")==="1"}catch(e){}
+function au(){
+  if(!AC){
+    var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    try{AC=new C()}catch(e){return null}
+    master=AC.createGain();master.gain.value=muted?0:.75;
+    var comp=AC.createDynamicsCompressor();master.connect(comp);comp.connect(AC.destination);
+    noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);buildSfx();
+    var d=noiseBuf.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(AC.state==="suspended")AC.resume().catch(function(){});
+  return AC;
+}
+function tone(f,dt,dur,type,vol,f2){
+  var a=au();if(!a||muted)return;var t=a.currentTime+(dt||0);
+  var o=a.createOscillator(),g=a.createGain();o.type=type||"sine";
+  o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);
+}
+function noise(dt,dur,vol,f,q,f2){
+  var a=au();if(!a||muted)return;var t=a.currentTime+(dt||0);
+  var s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();
+  s.buffer=noiseBuf;fl.type="bandpass";fl.Q.value=q||1;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  s.connect(fl);fl.connect(g);g.connect(master);s.start(t,Math.random());s.stop(t+dur+.05);
+}
+// ---- Original sound design: every effect is built in code when sound first starts (no files).
+// Small helpers: a biquad filter and a buffer maker that normalises each sound.
+var SFX={};
+function BQ(type,f,q,sr){var w=2*Math.PI*f/sr,c=Math.cos(w),al=Math.sin(w)/(2*q),b0,b1,b2;
+  if(type==="lp"){b0=(1-c)/2;b1=1-c;b2=(1-c)/2}else if(type==="hp"){b0=(1+c)/2;b1=-(1+c);b2=(1+c)/2}else{b0=al;b1=0;b2=-al}
+  var a0=1+al;return{b0:b0/a0,b1:b1/a0,b2:b2/a0,a1:-2*c/a0,a2:(1-al)/a0,x1:0,x2:0,y1:0,y2:0,set:function(f2){var w2=2*Math.PI*f2/sr,c2=Math.cos(w2),al2=Math.sin(w2)/(2*q),a02=1+al2;
+    if(type==="bp"){this.b0=al2/a02;this.b1=0;this.b2=-al2/a02}else if(type==="lp"){this.b0=(1-c2)/2/a02;this.b1=(1-c2)/a02;this.b2=this.b0}this.a1=-2*c2/a02;this.a2=(1-al2)/a02}}}
+function bq(f,x){var y=f.b0*x+f.b1*f.x1+f.b2*f.x2-f.a1*f.y1-f.a2*f.y2;f.x2=f.x1;f.x1=x;f.y2=f.y1;f.y1=y;return y}
+function mk(dur,fill,peak){var sr=AC.sampleRate,n=Math.floor(sr*dur),buf=AC.createBuffer(1,n,sr),d=buf.getChannelData(0);fill(d,sr,n);
+  var m=0;for(var i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));if(m>0){var k=(peak||.9)/m;for(i=0;i<n;i++)d[i]*=k}
+  var fo=Math.min(n,Math.floor(sr*.004));for(i=0;i<fo;i++)d[n-1-i]*=i/fo;return buf}
+var rnd=function(){return Math.random()*2-1};
+function buildSfx(){
+  // a wet dab landing on the dish: soft low thump, a short splat, and a little bubble pop
+  for(var v=0;v<3;v++)(function(v){SFX["plop"+v]=mk(.26,function(d,sr,n){var bp=BQ("bp",800+v*250,1.1,sr),ph=0,ph2=0;
+    for(var i=0;i<n;i++){var t=i/sr,f=55+130*Math.exp(-t/.03);ph+=2*Math.PI*f/sr;
+      var th=Math.sin(ph)*Math.exp(-t/.045),sp=bq(bp,rnd())*Math.exp(-t/.022)*.9;
+      var bt=t-.035-v*.008,bub=0;if(bt>0){ph2+=2*Math.PI*(500+1600*bt/.03)/sr;bub=Math.sin(ph2)*Math.exp(-Math.pow((bt-.012)/.008,2))*.35}
+      d[i]=th+sp+bub}})})(v);
+  // the knife pressing into paint: a soft sticky tap
+  SFX.tap=mk(.07,function(d,sr,n){var bp=BQ("bp",2100,3.5,sr),ph=0;for(var i=0;i<n;i++){var t=i/sr;ph+=2*Math.PI*150/sr;d[i]=bq(bp,rnd())*Math.exp(-t/.006)+Math.sin(ph)*Math.exp(-t/.018)*.6}},.6);
+  // lifting the knife off sticky paint: a quick crackle of tiny peeling clicks
+  SFX.peel=mk(.12,function(d,sr,n){var clicks=[];for(var c=0;c<9;c++)clicks.push([Math.random()*.07,2800+Math.random()*2600,1-c/10]);
+    clicks.sort(function(a,b){return a[0]-b[0]});var ph=0;
+    for(var i=0;i<n;i++){var t=i/sr,x=0;ph+=2*Math.PI*210/sr;x+=Math.sin(ph)*Math.exp(-t/.012)*.5;d[i]=x}
+    clicks.forEach(function(k){var bp=BQ("bp",k[1],6,sr),s0=Math.floor(k[0]*sr);for(var j=0;j<sr*.006&&s0+j<n;j++)d[s0+j]+=bq(bp,rnd())*Math.exp(-j/sr/.0012)*k[2]*1.4})},.55);
+  // ---- the smear, redesigned: soft "squish" grains that follow the distance the blade travels ----
+  // each grain is a short, damped squelch: a muffled noise burst ringing through two low "wet" resonances,
+  // so a stroke sounds like thick paint squishing under the knife in rhythm with your hand
+  for(var q=0;q<6;q++)(function(q){SFX["squish"+q]=mk(.09,function(d,sr,n){var f1=150+q*22+Math.random()*20,f2=620+q*70+Math.random()*60;
+    var r1=BQ("bp",f1,7,sr),r2=BQ("bp",f2,5,sr),lp=BQ("lp",1400,.7,sr),ph=0;
+    for(var i=0;i<n;i++){var t=i/sr,ex=t<.009?bq(lp,rnd())*(1-t/.009):0;ph+=2*Math.PI*f1/sr;
+      d[i]=(bq(r1,ex)*3.2+bq(r2,ex)*1.6)*Math.exp(-t/.035)+Math.sin(ph)*Math.exp(-t/.02)*.25*Math.min(1,t/.002)}},.75)})(q);
+  // now and then an air pocket gives way: a soft suction pop
+  for(var p2=0;p2<3;p2++)(function(p2){SFX["suck"+p2]=mk(.08,function(d,sr,n){var ph=0,hp=BQ("hp",2500,.7,sr),fa=380+p2*60,fb=130+p2*15;
+    for(var i=0;i<n;i++){var t=i/sr;ph+=2*Math.PI*(fb+(fa-fb)*Math.exp(-t/.012))/sr;d[i]=Math.sin(ph)*Math.min(1,t/.0015)*Math.exp(-t/.022)+(t<.0015?bq(hp,rnd())*.5:0)}},.7)})(p2);
+  // turning back through the paint folds it over: a slow, thick squelch
+  for(var q2=0;q2<2;q2++)(function(q2){SFX["fold"+q2]=mk(.22,function(d,sr,n){var r1=BQ("bp",160,5,sr),r2=BQ("bp",500,4,sr),lp=BQ("lp",900,.7,sr),br=0;
+    for(var i=0;i<n;i++){var t=i/sr,u=t/.22;r1.set(150+(q2?70:50)*u);r2.set(450+(q2?520:420)*Math.pow(u,.8));br=br*.96+rnd()*.3;var x=bq(lp,br);
+      d[i]=(bq(r1,x)*2.2+bq(r2,x)*1.4)*Math.pow(Math.sin(Math.PI*u),1.4)}},.7)})(q2);
+  // the blade cutting down through the paint and across the dish (Toss half)
+  SFX.scrape=mk(.34,function(d,sr,n){var bp=BQ("bp",3000,2.5,sr);for(var i=0;i<n;i++){var t=i/sr;bp.set(3000*Math.pow(1100/3000,t/.34));
+    d[i]=bq(bp,rnd())*(0.6+0.4*Math.sin(2*Math.PI*38*t))*Math.min(1,t/.015)*Math.exp(-t/.14)}},.7);
+  // the cut half sliding off the edge
+  SFX.slide=mk(.46,function(d,sr,n){var lp=BQ("lp",400,.8,sr);for(var i=0;i<n;i++){var t=i/sr,u=t/.46;lp.set(300+1300*Math.sin(Math.PI*u));d[i]=bq(lp,rnd())*Math.pow(Math.sin(Math.PI*u),2)}},.5);
+  // the left half gliding back to the middle: a short soft smear
+  SFX.glide=mk(.3,function(d,sr,n){var bp=BQ("bp",520,1.4,sr);for(var i=0;i<n;i++){var t=i/sr,u=t/.3;d[i]=bq(bp,rnd())*Math.sin(Math.PI*u)}},.35);
+  // wiping the dish clean: a long scrape that ends in a wet slurp
+  SFX.wipe=mk(.62,function(d,sr,n){var bp=BQ("bp",2600,2,sr),bp2=BQ("bp",700,1.5,sr);for(var i=0;i<n;i++){var t=i/sr;bp.set(2600*Math.pow(.4,t/.62));bp2.set(700-400*t/.62);
+    d[i]=bq(bp,rnd())*Math.min(1,t/.02)*Math.exp(-t/.25)*(0.7+0.3*Math.sin(2*Math.PI*31*t))+bq(bp2,rnd())*Math.exp(-Math.pow((t-.42)/.09,2))*.8}},.7);
+  // buttons: a soft wooden tok, a brighter one for choices, and a click-clack toggle
+  var tok=function(f,dur){return mk(dur||.07,function(d,sr,n){var ph=0;for(var i=0;i<n;i++){var t=i/sr;ph+=2*Math.PI*f/sr;d[i]=Math.sin(ph)*Math.exp(-t/.016)+Math.sin(ph*2.7)*Math.exp(-t/.006)*.35+(i<sr*.0012?rnd()*.4:0)}},.5)};
+  SFX.tok=tok(820);SFX.tokHi=tok(1150);SFX.tick=tok(2100,.03);
+  SFX.toggle=mk(.12,function(d,sr,n){var ph=0;for(var i=0;i<n;i++){var t=i/sr,f=t<.05?900:1250,tt=t<.05?t:t-.05;ph+=2*Math.PI*f/sr;d[i]=Math.sin(ph)*Math.exp(-tt/.014)}},.5);
+  // undo: a quick downward "fwip"
+  SFX.undo=mk(.12,function(d,sr,n){var ph=0;for(var i=0;i<n;i++){var t=i/sr;ph+=2*Math.PI*(760-360*t/.12)/sr;d[i]=Math.sin(ph)*Math.exp(-t/.04)+Math.sin(ph*2)*Math.exp(-t/.015)*.3}},.55);
+  // a mallet note (played at different pitches for new colours, stars and the score)
+  SFX.mallet=mk(.9,function(d,sr,n){var p1=0,p2=0,p3=0,f=523.25;for(var i=0;i<n;i++){var t=i/sr;p1+=2*Math.PI*f/sr;p2+=2*Math.PI*f*3.9/sr;p3+=2*Math.PI*f*9.2/sr;
+    d[i]=Math.sin(p1)*Math.exp(-t/.28)+Math.sin(p2)*Math.exp(-t/.045)*.3+Math.sin(p3)*Math.exp(-t/.012)*.15}},.7);
+}
+function play(n,vol,rate,dt){
+  var a=au();if(!a||muted||!SFX[n])return false;
+  var src=a.createBufferSource(),g=a.createGain();src.buffer=SFX[n];src.playbackRate.value=rate||1;g.gain.value=vol==null?.8:vol;
+  src.connect(g);g.connect(master);src.start(a.currentTime+(dt||0));return true;
+}
+var semi=function(k){return Math.pow(2,k/12)};
+function notes(seq,vol,gap){seq.forEach(function(k,i){play("mallet",vol,semi(k),i*(gap||.09))})}
+var PLOP=[560,470,400,640,340,300,500,720,250];
+var SND={
+  plop:function(i,sz){sz=sz||1;var r=(sz<1?1.3:sz>1?.78:1)*Math.pow(PLOP[i]/450,.2)*(0.94+Math.random()*.12);play("plop"+Math.floor(Math.random()*3),.85*(0.8+.2*sz),r)},
+  tap:function(){play("tap",.5,0.9+Math.random()*.2)},
+  peel:function(){play("peel",.55,0.9+Math.random()*.2)},
+  tick:function(){play("tok",.45)},
+  select:function(){play("tokHi",.45)},
+  toggle:function(){play("toggle",.45)},
+  undo:function(){play("undo",.55)},
+  wipe:function(){play("wipe",.7)},
+  scrape:function(){play("scrape",.7)},
+  whoosh:function(){play("slide",.6)},
+  glide:function(){play("glide",.45)},
+  fresh:function(){notes([7,12,19],.4,.07)},
+  xp:function(){notes([12,14,16],.22,.05)},
+  levelUp:function(){notes([0,4,7,12,7,12,16,19,24],.4,.07)},
+  count:function(){play("tick",.18,1+Math.random()*.1)},
+  star:function(i){play("mallet",.45,semi(12+i*4))},
+  score:function(s){if(s>=90)notes([0,4,7,12,16,19],.45,.08);else if(s>=70)notes([0,4,7,12],.42,.1);else notes([0,-3,-5],.38,.14)}
+};
+// Smear sound: one squish grain every few pixels the blade travels through paint, so the rhythm and loudness
+// follow your hand; a suction pop now and then; a thick fold when the knife turns back through the paint.
+function stirStart(){au();squishAcc=0}
+var squishAcc=0,lastSquish=0;
+function stirSpeed(v,wet){
+  if(!wet||muted||!AC)return;
+  squishAcc+=v;var step=10+Math.random()*4,now=performance.now();
+  if(squishAcc>=step&&now-lastSquish>28){squishAcc=0;lastSquish=now;
+    play("squish"+Math.floor(Math.random()*6),.18+Math.min(.32,v*.014),.9+Math.random()*.25+Math.min(.15,v*.004))}
+  if(Math.random()<Math.min(.05,v*.0025))play("suck"+Math.floor(Math.random()*3),.16+Math.min(.14,v*.006),.9+Math.random()*.2);
+}
+function schlorp(v){play("fold"+Math.floor(Math.random()*2),.3+Math.min(.3,v*.015),.95+Math.random()*.1)}
+function stirStop(){}
+function setMuted(m){
+  muted=m;try{localStorage.setItem("dbd-muted",m?"1":"0")}catch(e){}
+  if(master)master.gain.value=m?0:.75;
+  $("sWaves").style.display=m?"none":"";$("sMute").style.display=m?"":"none";
+  $("soundBtn").setAttribute("aria-pressed",String(!m));$("soundBtn").setAttribute("aria-label",m?"Sound off":"Sound on");
+  if(!m&&AC)SND.toggle();
+}
+
+// ---- Paint grid ----
+var GW=240,GH=186,N=GW*GH,SC=GW/176;
+var amt=new Float32Array(N),L0=new Float32Array(N),L1=new Float32Array(N),L2=new Float32Array(N);
+var paintC=document.createElement("canvas"),pctx=paintC.getContext("2d"),pImg=null,RW=0,RH=0;
+var cR=new Float32Array(N),cG=new Float32Array(N),cB=new Float32Array(N),gX=new Float32Array(N),gY=new Float32Array(N);
+var hasC=new Uint8Array(N),bA1=new Float32Array(N),bA=new Float32Array(N),tA=new Float32Array(N),bR=new Float32Array(N),bG=new Float32Array(N),bB=new Float32Array(N);
+var CS=1,OX=0,OY=0;
+
+var S={mode:"level",level:1,stir:0,mixQ:0,progress:0,meanL:null,round:1,target:null,recipe:null,custom:false,drops:[0,0,0,0,0,0,0,0,0],undo:[],mixRgb:null,seenRgb:null,mixed:false,total:0};
+var knifeA=0,kL=[0,0,0];
+
+var busy=false,halvedLock=false;
+function snap(){S.undo.push({a:amt.slice(),l0:L0.slice(),l1:L1.slice(),l2:L2.slice(),d:S.drops.slice(),hl:halvedLock,st:S.stir});if(S.undo.length>30)S.undo.shift()}
+function restore(s){amt.set(s.a);L0.set(s.l0);L1.set(s.l1);L2.set(s.l2);S.drops=s.d;halvedLock=!!s.hl;S.stir=s.st||0}
+
+function addPaint(gx,gy,r,peak,L){
+  var x0=Math.max(0,Math.floor(gx-r)),x1=Math.min(GW-1,Math.ceil(gx+r)),y0=Math.max(0,Math.floor(gy-r)),y1=Math.min(GH-1,Math.ceil(gy+r));
+  for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
+    var dx=(x-gx)/r,dy=(y-gy)/r,d2=dx*dx+dy*dy;if(d2>=1)continue;
+    var a=peak*Math.sqrt(1-d2),i=y*GW+x,na=amt[i]+a;
+    L0[i]=(amt[i]*L0[i]+a*L[0])/na;L1[i]=(amt[i]*L1[i]+a*L[1])/na;L2[i]=(amt[i]*L2[i]+a*L[2])/na;amt[i]=na;
+  }
+}
+var SIZES=[0.5,1,2],dropSize=1;
+try{var sv=+localStorage.getItem("dbd-size");if(SIZES.indexOf(sv)>=0)dropSize=sv}catch(e){}
+var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Where new paint lands: on the puddle that is already there, so drops join the mix instead of scattering.
+function puddleCentre(){
+  var t=0,sx=0,sy=0;
+  for(var y=0;y<GH;y+=2)for(var x=0;x<GW;x+=2){var a=amt[y*GW+x];if(a>.05){t+=a;sx+=a*x;sy+=a*y}}
+  return t>1?[sx/t,sy/t]:[GW*.34,GH*.5];
+}
+function splash(px,py,d,col){
+  if(RM)return;var sp=document.createElement("div");sp.className="splash";
+  sp.style.left=px+"px";sp.style.top=py+"px";sp.style.width=sp.style.height=(d*1.5)+"px";sp.style.borderColor=col;
+  wrap.appendChild(sp);setTimeout(function(){sp.remove()},450);
+}
+function dropPaint(pi){
+  if(busy)return;halvedLock=false;
+  var sz=dropSize,c=puddleCentre(),ang=Math.random()*6.283,rr=Math.random()*GW*.05;
+  var gx=Math.max(8*SC,Math.min(GW-8*SC,c[0]+Math.cos(ang)*rr)),gy=Math.max(8*SC,Math.min(GH-8*SC,c[1]+Math.sin(ang)*rr*.8));
+  var px=OX+gx*CS,py=OY+gy*CS,d=Math.max(13,22*Math.sqrt(sz));
+  var j=$("jars").children[pi];j.classList.remove("bump");void j.offsetWidth;j.classList.add("bump");
+  function land(){
+    snap();addPaint(gx,gy,(17+Math.random()*3)*SC*Math.sqrt(sz),1.5,PIG[pi].L);
+    S.drops[pi]=Math.round((S.drops[pi]+sz)*10)/10;S.stir*=0.55;SND.plop(pi,sz);splash(px,py,d,PIG[pi].h);dirty();
+  }
+  if(RM){land();return}
+  var f=document.createElement("div");f.className="fall";f.style.width=f.style.height=d+"px";f.style.background=PIG[pi].h;
+  f.style.transform="translate("+(px-d/2)+"px,"+(-d-10)+"px)";wrap.appendChild(f);f.getBoundingClientRect();
+  f.style.transform="translate("+(px-d/2)+"px,"+(py-d/2)+"px)";
+  setTimeout(function(){f.remove();land()},240);
+}
+function setSize(v){
+  dropSize=v;try{localStorage.setItem("dbd-size",String(v))}catch(e){}
+  Array.prototype.forEach.call($("seg").children,function(b){b.setAttribute("aria-pressed",String(+b.dataset.s===v))});
+}
+
+// Palette knife, smudge style (the way the Colormatching game spreads paint):
+// the blade is a soft round contact patch. As it moves, each spot under it takes on the paint from just
+// behind it, so the paint is dragged along in one smooth, connected mass. A little of each spot's
+// neighbours is folded in, the total amount of paint under the blade never changes (paint neither
+// vanishes nor piles up from nothing), and the more you stir, the more the whole mass is drawn toward
+// one even colour, until it is fully mixed.
+var RAD=13*SC,BKA=new Float32Array(N),BK0=new Float32Array(N),BK1=new Float32Array(N),BK2=new Float32Array(N),SMP=[0,0,0,0];
+function addAt(j,a,l0,l1,l2){if(!(a>1e-7))return;var na=amt[j]+a;L0[j]=(amt[j]*L0[j]+a*l0)/na;L1[j]=(amt[j]*L1[j]+a*l1)/na;L2[j]=(amt[j]*L2[j]+a*l2)/na;amt[j]=na}
+function sampleBK(x,y){
+  var x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;SMP[0]=SMP[1]=SMP[2]=SMP[3]=0;
+  for(var j=0;j<2;j++)for(var k=0;k<2;k++){
+    var xx=x0+k,yy=y0+j;if(xx<0||yy<0||xx>=GW||yy>=GH)continue;
+    var w=(k?fx:1-fx)*(j?fy:1-fy),i=yy*GW+xx,a=BKA[i]*w;
+    SMP[0]+=a;SMP[1]+=a*BK0[i];SMP[2]+=a*BK1[i];SMP[3]+=a*BK2[i];
+  }
+}
+function smudge(x0,y0,x1,y1){
+  var r=RAD,dx=x1-x0,dy=y1-y0,touched=0,y,x,i,d;
+  var ya=Math.max(0,Math.floor(Math.min(y0,y1)-r-6)),yb=Math.min(GH,Math.ceil(Math.max(y0,y1)+r+6)),o0=ya*GW,o1=yb*GW;
+  BKA.set(amt.subarray(o0,o1),o0);BK0.set(L0.subarray(o0,o1),o0);BK1.set(L1.subarray(o0,o1),o0);BK2.set(L2.subarray(o0,o1),o0);
+  var sp=Math.min(1,S.stir),pull=(S.meanL&&sp>0.25)?0.14*Math.pow((sp-0.25)/0.75,1.3):0,M=S.meanL;
+  var xa=Math.max(1,Math.floor(x1-r)),xb=Math.min(GW-2,Math.ceil(x1+r)),yc=Math.max(1,Math.floor(y1-r)),yd=Math.min(GH-2,Math.ceil(y1+r));
+  for(y=yc;y<=yd;y++)for(x=xa;x<=xb;x++){
+    d=Math.hypot(x-x1,y-y1);if(d>r)continue;
+    i=y*GW+x;var w=1-d/r;w=w*w*0.92;
+    sampleBK(x-dx*1.15,y-dy*1.15);
+    var na=0,n0=0,n1=0,n2=0,jj,q;
+    jj=i-1;q=BKA[jj];na+=q;n0+=q*BK0[jj];n1+=q*BK1[jj];n2+=q*BK2[jj];
+    jj=i+1;q=BKA[jj];na+=q;n0+=q*BK0[jj];n1+=q*BK1[jj];n2+=q*BK2[jj];
+    jj=i-GW;q=BKA[jj];na+=q;n0+=q*BK0[jj];n1+=q*BK1[jj];n2+=q*BK2[jj];
+    jj=i+GW;q=BKA[jj];na+=q;n0+=q*BK0[jj];n1+=q*BK1[jj];n2+=q*BK2[jj];
+    var bw=0.12*w,sa=SMP[0]*(1-bw)+na/4*bw,s0=SMP[1]*(1-bw)+n0/4*bw,s1=SMP[2]*(1-bw)+n1/4*bw,s2=SMP[3]*(1-bw)+n2/4*bw;
+    var a0=BKA[i],a2=a0*(1-w)+sa*w;
+    if(a2>1e-4){L0[i]=(a0*BK0[i]*(1-w)+s0*w)/a2;L1[i]=(a0*BK1[i]*(1-w)+s1*w)/a2;L2[i]=(a0*BK2[i]*(1-w)+s2*w)/a2}
+    amt[i]=a2;
+    if(pull>0&&a2>0.05){var pq=pull*w;L0[i]+=(M[0]-L0[i])*pq;L1[i]+=(M[1]-L1[i])*pq;L2[i]+=(M[2]-L2[i])*pq}
+    touched+=a0*w;
+  }
+  // keep the amount of paint the same, with crisp edges
+  var sb=0,sa2=0,sw=0,ye=Math.max(1,Math.floor(y1-r-2)),yf=Math.min(GH-2,Math.ceil(y1+r+2)),xe=Math.max(1,Math.floor(x1-r-2)),xf=Math.min(GW-2,Math.ceil(x1+r+2));
+  for(y=ye;y<=yf;y++)for(x=xe;x<=xf;x++){i=y*GW+x;sb+=BKA[i];var aa=amt[i];if(aa<0){aa=0;amt[i]=0}sa2+=aa;d=Math.hypot(x-x1,y-y1);if(d<r)sw+=aa*(1-d/r)}
+  if(sw>1e-3){var kk=(sb-sa2)/sw;for(y=ye;y<=yf;y++)for(x=xe;x<=xf;x++){d=Math.hypot(x-x1,y-y1);if(d<r){i=y*GW+x;amt[i]=Math.min(2.2,Math.max(0,amt[i]*(1+kk*(1-d/r))))}}}
+  return touched;
+}
+
+// ---- Rendering ----
+var W=0,H=0,needDraw=true,needStats=true,lastStats=0;
+function resize(){
+  var r=wrap.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  CS=Math.min(W/GW,H/GH);OX=(W-GW*CS)/2;OY=(H-GH*CS)/2;KS=Math.max(.6,Math.min(1,W/700));
+  var sc=Math.min(dpr,Math.sqrt(300000/Math.max(1,GW*CS*GH*CS)));
+  RW=Math.max(1,Math.round(GW*CS*sc));RH=Math.max(1,Math.round(GH*CS*sc));
+  paintC.width=RW;paintC.height=RH;pImg=pctx.createImageData(RW,RH);
+  if(!dragging)parkKnife();needDraw=true;
+}
+function dirty(){needDraw=true;needStats=true}
+function draw(){
+  if(!pImg)return;
+  var i,x,y;
+  for(i=0;i<N;i++){if(amt[i]>1e-7){cR[i]=Math.min(255,Math.exp(L0[i])*255);cG[i]=Math.min(255,Math.exp(L1[i])*255);cB[i]=Math.min(255,Math.exp(L2[i])*255)}else{cR[i]=cG[i]=cB[i]=0}}
+  var K5=[1/16,4/16,6/16,4/16,1/16];
+  function blurPass(src,dst){var t,k,xx,yy;
+    for(y=0;y<GH;y++)for(x=0;x<GW;x++){t=0;for(k=-2;k<=2;k++){xx=x+k;if(xx>=0&&xx<GW)t+=src[y*GW+xx]*K5[k+2]}tA[y*GW+x]=t}
+    for(y=0;y<GH;y++)for(x=0;x<GW;x++){t=0;for(k=-2;k<=2;k++){yy=y+k;if(yy>=0&&yy<GH)t+=tA[yy*GW+x]*K5[k+2]}dst[y*GW+x]=t}}
+  for(i=0;i<N;i++){cR[i]*=amt[i];cG[i]*=amt[i];cB[i]*=amt[i]}
+  blurPass(amt,bA1);blurPass(bA1,bA);blurPass(cR,bR);blurPass(cG,bG);blurPass(cB,bB);
+  for(i=0;i<N;i++){var q=bA1[i];if(q>1e-5){cR[i]=bR[i]/q;cG[i]=bG[i]/q;cB[i]=bB[i]/q}else{cR[i]=cG[i]=cB[i]=0}}
+  // the thickness reaches two cells further than the sharper colour: carry the edge colour out to meet it
+  for(i=0;i<N;i++)hasC[i]=bA1[i]>1e-5?1:0;
+  for(var pass=0;pass<3;pass++){
+    for(y=0;y<GH;y++)for(x=0;x<GW;x++){i=y*GW+x;if(hasC[i]||bA[i]<1e-6)continue;
+      var nr=0,ng=0,nb=0,nc=0,jj;
+      if(x>0&&hasC[jj=i-1]===1){nr+=cR[jj];ng+=cG[jj];nb+=cB[jj];nc++}
+      if(x<GW-1&&hasC[jj=i+1]===1){nr+=cR[jj];ng+=cG[jj];nb+=cB[jj];nc++}
+      if(y>0&&hasC[jj=i-GW]===1){nr+=cR[jj];ng+=cG[jj];nb+=cB[jj];nc++}
+      if(y<GH-1&&hasC[jj=i+GW]===1){nr+=cR[jj];ng+=cG[jj];nb+=cB[jj];nc++}
+      if(nc){cR[i]=nr/nc;cG[i]=ng/nc;cB[i]=nb/nc;hasC[i]=2}}
+    for(i=0;i<N;i++)if(hasC[i]===2)hasC[i]=1;
+  }
+  for(y=0;y<GH;y++)for(x=0;x<GW;x++){i=y*GW+x;
+    gX[i]=((x<GW-1?bA[i+1]:0)-(x>0?bA[i-1]:0))*.5;gY[i]=((y<GH-1?bA[i+GW]:0)-(y>0?bA[i-GW]:0))*.5;}
+  var d=pImg.data,sx=GW/RW,sy=GH/RH,K=2.4,lx=-.45,ly=-.6,lz=.66,hx=lx*.5,hy=ly*.5,hz=(lz+1)*.5,hl=Math.hypot(hx,hy,hz);hx/=hl;hy/=hl;hz/=hl;
+  for(var py=0;py<RH;py++){
+    var fy=(py+.5)*sy-.5,iy=Math.floor(fy),ty=fy-iy,y0=Math.max(0,iy),y1=Math.min(GH-1,iy+1);
+    for(var px=0;px<RW;px++){
+      var o=(py*RW+px)*4,fx=(px+.5)*sx-.5,ix=Math.floor(fx),tx=fx-ix,x0=Math.max(0,ix),x1=Math.min(GW-1,ix+1);
+      var a=y0*GW+x0,b=y0*GW+x1,c=y1*GW+x0,e=y1*GW+x1;
+      var wa=(1-tx)*(1-ty),wb=tx*(1-ty),wc=(1-tx)*ty,we=tx*ty;
+      var A=wa*bA[a]+wb*bA[b]+wc*bA[c]+we*bA[e];
+      if(A<0.02){d[o+3]=0;continue}
+      var ma=wa*bA[a],mb=wb*bA[b],mc=wc*bA[c],me=we*bA[e],mt=ma+mb+mc+me;
+      var r=(ma*cR[a]+mb*cR[b]+mc*cR[c]+me*cR[e])/mt,g=(ma*cG[a]+mb*cG[b]+mc*cG[c]+me*cG[e])/mt,bl=(ma*cB[a]+mb*cB[b]+mc*cB[c]+me*cB[e])/mt;
+      var nx=-(wa*gX[a]+wb*gX[b]+wc*gX[c]+we*gX[e])*K,ny=-(wa*gY[a]+wb*gY[b]+wc*gY[c]+we*gY[e])*K,nl=Math.sqrt(nx*nx+ny*ny+1);
+      nx/=nl;ny/=nl;var nz=1/nl;
+      var dif=Math.max(0,nx*lx+ny*ly+nz*lz),sp=Math.max(0,nx*hx+ny*hy+nz*hz);sp=sp*sp;sp=sp*sp;sp=sp*sp;sp=sp*sp*sp*.26;
+      var sh=.97+.05*dif;
+      d[o]=Math.min(255,r*sh+255*sp);d[o+1]=Math.min(255,g*sh+255*sp);d[o+2]=Math.min(255,bl*sh+255*sp);
+      var al=(A-0.02)/0.025;d[o+3]=al>=1?255:al*al*(3-2*al)*255;
+    }
+  }
+  pctx.putImageData(pImg,0,0);
+  ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
+  ctx.save();ctx.shadowColor="rgba(0,0,0,.18)";ctx.shadowBlur=16;ctx.shadowOffsetY=7;
+  ctx.drawImage(paintC,OX,OY,GW*CS,GH*CS);ctx.restore();
+}
+function stats(){
+  var t=0,m0=0,m1=0,m2=0,i;
+  for(i=0;i<N;i++){var a=amt[i];if(a<0.004)continue;t+=a;m0+=a*L0[i];m1+=a*L1[i];m2+=a*L2[i]}
+  S.total=t;
+  if(t<0.05){S.mixRgb=null;S.seenRgb=null;S.mixed=false;return}
+  var mix=mixRecipe(S.drops)||fromLog([m0/t,m1/t,m2/t]);S.mixRgb=mix;S.meanL=toLog(mix);
+  var R=[],G=[],B=[],sumE=0,sumW=0,TOL=0.08*255;
+  for(i=0;i<N;i+=3){
+    var b=amt[i];if(b<0.05)continue;
+    var c=fromLog([L0[i],L1[i],L2[i]]);
+    R.push(c[0]);G.push(c[1]);B.push(c[2]);
+    if(Math.abs(c[0]-mix[0])<TOL&&Math.abs(c[1]-mix[1])<TOL&&Math.abs(c[2]-mix[2])<TOL)sumE+=b;sumW+=b;
+  }
+  function med(a){a.sort(function(p,q){return p-q});return a[a.length>>1]}
+  S.seenRgb=R.length?[med(R),med(G),med(B)]:mix;
+  S.mixQ=sumW>0?sumE/sumW:0;S.progress=Math.min(1,S.stir,S.mixQ/0.9);S.mixed=S.progress>=1;
+}
+function ui(){
+  $("sTarget").style.background=r2h(S.target);
+  var you=$("sYou");
+  if(S.seenRgb){you.classList.remove("empty");you.style.background=r2h(S.seenRgb)}else{you.classList.add("empty");you.style.background=""}
+  var has=S.total>0.05;
+  $("coachTxt").textContent=has?(S.mixed?"Mixed — compare, then press Done":"Keep mixing · "+Math.round(S.progress*100)+"%"):"Tap a jar to add paint · hold to pour";
+  $("coach").querySelector(".ring").style.display=has?"none":"";
+  $("coach").style.opacity=(has&&dragging)?0:1;
+  var distinct=S.drops.filter(function(v){return v>0}).length,total=S.drops.reduce(function(p,q){return p+q},0);
+  $("undoBtn").disabled=busy||!S.undo.length;$("clearBtn").disabled=busy||!has;
+  $("halfBtn").disabled=busy||!(has&&S.mixed&&total>0.6&&!halvedLock);
+  var ok=!busy&&has&&S.mixed&&distinct>=2;$("doneBtn").disabled=!ok;$("doneBtn").classList.toggle("ready",ok);
+  Array.prototype.forEach.call($("jars").children,function(b,i){b.classList.toggle("has",S.drops[i]>0);b.querySelector(".c").textContent="×"+S.drops[i]});
+  kLoad.setAttribute("fill",knifeA>0.02?r2h(fromLog(kL)):"transparent");kLoad.setAttribute("opacity",Math.min(.95,knifeA).toFixed(2));
+}
+var settleN=0;
+// once the mix is done and the knife is lifted, the last little flecks melt into the colour
+function settleStep(){var M=S.meanL;if(!M)return;for(var i=0;i<N;i++){if(amt[i]<0.02)continue;L0[i]+=(M[0]-L0[i])*0.2;L1[i]+=(M[1]-L1[i])*0.2;L2[i]+=(M[2]-L2[i])*0.2}}
+function loop(now){
+  if(settleN>0&&!dragging){settleStep();settleN--;dirty()}
+  if(dragging&&pendingP){var pp=pendingP;pendingP=null;applyMove(pp)}
+  if(needDraw){draw();needDraw=false}
+  if(needStats&&now-lastStats>120){stats();ui();needStats=false;lastStats=now}
+  requestAnimationFrame(loop);
+}
+
+// ---- Knife & pointer ----
+// You hold the knife by its handle: the pointer stays on the grip and the blade sits just above it at a fixed
+// angle. The paint is pushed where the BLADE is, in whatever direction you move.
+// fixed angle: the knife does not turn with the stroke
+var dragging=false,last=null,hvx=Math.sin(-12*Math.PI/180),hvy=-Math.cos(-12*Math.PI/180),KS=1,GRIP=135;
+function knifeTo(px,py,rot){knife.style.transform="translate("+(px-28)+"px,"+(py-170)+"px) rotate("+rot+"deg) scale("+KS+")"}
+function parkKnife(){knifeTo(W*.86,H*.5,-12)}
+function toGrid(e){var r=wrap.getBoundingClientRect();return {px:e.clientX-r.left,py:e.clientY-r.top}}
+function heading(){return Math.atan2(hvx,-hvy)*180/Math.PI}
+function blade(p){var o=GRIP*KS;return {gx:(p.px+hvx*o-OX)/CS,gy:(p.py+hvy*o-OY)/CS}}
+var lastB=null,carry=0,STEP=0.5,strokeWet=false,prevUx=null,prevUy=null;
+wrap.addEventListener("pointerdown",function(e){
+  if(e.button!==undefined&&e.button!==0)return;
+  if(busy)return;
+  dragging=true;wrap.classList.add("dragging");try{wrap.setPointerCapture(e.pointerId)}catch(x){}
+  var p=toGrid(e);snap();last=p;lastB=blade(p);carry=0;strokeWet=false;prevUx=prevUy=null;
+  var bi=Math.round(lastB.gy)*GW+Math.round(lastB.gx);if(lastB.gx>0&&lastB.gy>0&&lastB.gx<GW&&lastB.gy<GH&&amt[bi]>0.05){SND.tap();strokeWet=true}
+  knifeTo(p.px,p.py,heading());stirStart();dirty();
+});
+var pendingP=null;
+wrap.addEventListener("pointermove",function(e){if(dragging)pendingP=toGrid(e)});
+function applyMove(p){
+  var mx=p.px-last.px,my=p.py-last.py,md=Math.hypot(mx,my),picked=0;
+  var b=blade(p),dx=b.gx-lastB.gx,dy=b.gy-lastB.gy,dist=Math.hypot(dx,dy);
+  var steps=Math.max(1,Math.ceil(dist/(2*SC)));
+  for(var st=1;st<=steps;st++)picked+=smudge(lastB.gx+dx*(st-1)/steps,lastB.gy+dy*(st-1)/steps,lastB.gx+dx*st/steps,lastB.gy+dy*st/steps);
+  var total=S.drops.reduce(function(p,q){return p+q},0);
+  if(total&&picked>steps*1.2*SC*SC){S.stir=Math.min(1,S.stir+dist/(560*SC*(1+0.12*total)));needStats=true}
+  if(picked>0.5&&S.meanL){knifeA=Math.min(1,knifeA+0.03);kL=S.meanL}
+  // after enough stirring, working the paint also evens out spots the blade never reached, so 100% is always reachable
+  if(picked>0.5&&S.stir>=.8&&S.meanL&&S.mixQ<.9){var M=S.meanL,pq=.006*S.stir;for(var ii=0;ii<N;ii++){if(amt[ii]<0.02)continue;L0[ii]+=(M[0]-L0[ii])*pq;L1[ii]+=(M[1]-L1[ii])*pq;L2[ii]+=(M[2]-L2[ii])*pq}}
+  if(picked>0.5)strokeWet=true;
+  if(dist>0.5){var nx=dx/dist,ny=dy/dist;if(prevUx!==null&&nx*prevUx+ny*prevUy<-.3&&picked>0.5&&md>3)schlorp(md);prevUx=nx;prevUy=ny}
+  stirSpeed(md,picked>0.5);
+  knifeTo(p.px,p.py,heading());last=p;lastB=b;dirty();
+}
+function endDrag(){
+  if(!dragging)return;if(pendingP){applyMove(pendingP);pendingP=null}dragging=false;wrap.classList.remove("dragging");
+  if(strokeWet)SND.peel();
+  stats();ui();if(S.mixed)settleN=20;
+  stirStop();parkKnife();dirty();
+}
+wrap.addEventListener("pointerup",endDrag);wrap.addEventListener("pointercancel",endDrag);
+
+// ---- Targets ----
+function bestKey(){return "dbd2-best-"+r2h(S.target)}
+function getBest(){try{var v=localStorage.getItem(bestKey());return v==null?null:+v}catch(e){return null}}
+function setBest(v){try{localStorage.setItem(bestKey(),String(v))}catch(e){}}
+function wipe(){amt.fill(0);L0.fill(0);L1.fill(0);L2.fill(0);S.drops=PIG.map(function(){return 0});S.undo=[];knifeA=0;S.stir=0;halvedLock=false;dirty()}
+function setTarget(rgb,recipe){
+  S.target=rgb;S.recipe=recipe;S.custom=!recipe;var hx=r2h(rgb);
+  $("tSw").style.background=hx;$("tSq").style.background=hx;$("tName").textContent=nameFor(rgb);$("tHex").textContent=hx;
+  document.documentElement.style.setProperty("--t",hx);
+  var b=getBest();$("tBest").textContent=b==null?"–":b;
+  roundLabel();
+  var card=document.querySelector(".card");card.classList.remove("pop");void card.offsetWidth;card.classList.add("pop");
+  wipe();
+}
+// ---- Levels ----
+// Every level's target comes from a fixed seed, so a level is the same colour for everyone (good for playing
+// with friends). Later levels use more paints, more drops, and white/black; the score needed to pass rises.
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function levelSpec(L){
+  return {colours:L<=3?2:L<=10?(L%3===0?3:2):L<=20?3:(L%4===0?4:3),maxDrops:L<=3?2:L<=8?3:4,mono:L>=6,pass:Math.min(92,80+Math.floor(L/2))};
+}
+function makeTarget(rand,spec){
+  var rec,rgb,ok,tries=0,pool0=PIG.map(function(_,i){return i}).filter(function(i){return spec.mono||(i!==7&&i!==8)});
+  do{
+    rec=PIG.map(function(){return 0});
+    var pool=pool0.slice(),pick=[];
+    while(pick.length<spec.colours&&pool.length)pick.push(pool.splice(Math.floor(rand()*pool.length),1)[0]);
+    pick.forEach(function(i){rec[i]=1+Math.floor(rand()*spec.maxDrops)});
+    rgb=mixRecipe(rec);ok=PIG.every(function(p){return dE(rgb,p.rgb)>14});tries++;
+  }while(!ok&&tries<200);
+  return {rgb:rgb,rec:rec};
+}
+function levelTarget(L){return makeTarget(rng(L*9973+7),levelSpec(L))}
+var LV={unlocked:1,stars:{},best:{},last:1};
+try{var lvs=JSON.parse(localStorage.getItem("dbd-levels")||"null");if(lvs&&lvs.unlocked)LV=Object.assign(LV,lvs)}catch(e){}
+// ---- Player XP: every finished colour earns XP (score + 15 per star, +50 the first time you clear a level);
+// each player level needs 40 XP more than the last (80, 120, 160, ...)
+function xpNeed(l){return 80+40*(l-1)}
+function xpInfo(total){var l=1,rest=total;while(rest>=xpNeed(l)){rest-=xpNeed(l);l++}return {lv:l,cur:rest,need:xpNeed(l)}}
+function drawXp(){var x=xpInfo(LV.xp||0);$("xpLv").textContent="Lv "+x.lv;$("xpFill").style.width=(x.cur/x.need*100)+"%";$("xpNum").textContent=x.cur+"/"+x.need}
+function saveLV(){try{localStorage.setItem("dbd-levels",JSON.stringify(LV))}catch(e){}}
+function startLevel(L){
+  S.mode="level";S.level=L;LV.last=L;saveLV();var t=levelTarget(L);setTarget(t.rgb,t.rec);
+}
+function randomTarget(){
+  S.mode="free";var spec={colours:Math.random()<.4?2:3,maxDrops:4,mono:true};var t=makeTarget(Math.random,spec);setTarget(t.rgb,t.rec);
+}
+function roundLabel(){
+  $("roundLbl").textContent=S.mode==="level"?"LEVEL "+S.level+" · PASS "+levelSpec(S.level).pass:"FREE PLAY";
+}
+function openLevels(){
+  var g=$("lvGrid");g.innerHTML="";var count=Math.max(20,Math.ceil((LV.unlocked+5)/10)*10);
+  $("lvSub").textContent="Level "+LV.unlocked+" unlocked · pass a level to open the next one";
+  for(var L=1;L<=count;L++)(function(L){
+    var b=document.createElement("button");b.type="button";b.className="lt";
+    if(L<=LV.unlocked){var t=levelTarget(L),st=LV.stars[L]||0;b.style.background=r2h(t.rgb);
+      b.innerHTML='<span class="st">'+"★★★".slice(0,st)+'</span><b>'+L+'</b>';b.setAttribute("aria-label","Level "+L+(st?", "+st+" stars":""));
+      if(S.mode==="level"&&S.level===L)b.classList.add("cur");
+      b.addEventListener("click",function(){$("levels").hidden=true;SND.fresh();startLevel(L)});}
+    else{b.classList.add("lock");b.disabled=true;b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg><b>'+L+'</b>';b.setAttribute("aria-label","Level "+L+", locked")}
+    g.appendChild(b);
+  })(L);
+  $("levels").hidden=false;
+}
+
+// ---- Confetti ----
+var cf=$("confetti"),cctx=cf.getContext("2d"),parts=[],cfOn=false;
+function confetti(cols){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var dpr=Math.min(2,window.devicePixelRatio||1);cf.width=innerWidth*dpr;cf.height=innerHeight*dpr;cctx.setTransform(dpr,0,0,dpr,0,0);
+  for(var i=0;i<140;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*.42,vx:(Math.random()-.5)*13,vy:-6-Math.random()*10,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,w:6+Math.random()*7,h:4+Math.random()*5,c:cols[i%cols.length],life:0});
+  if(!cfOn){cfOn=true;requestAnimationFrame(cfStep)}
+}
+function cfStep(){
+  cctx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(function(p){p.life++;p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;return p.y<innerHeight+30&&p.life<260});
+  parts.forEach(function(p){cctx.save();cctx.translate(p.x,p.y);cctx.rotate(p.r);cctx.fillStyle=p.c;cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.life*.15)));cctx.restore()});
+  if(parts.length)requestAnimationFrame(cfStep);else{cfOn=false;cctx.clearRect(0,0,innerWidth,innerHeight)}
+}
+
+// ---- Buttons ----
+PIG.forEach(function(p,i){
+  var b=document.createElement("button");b.type="button";b.className="jar";b.setAttribute("aria-label","Add "+p.n+" paint");b.title=p.n+" ("+(i+1)+")";
+  b.innerHTML='<span class="p" style="background:'+p.h+'"></span><span class="nm">'+p.n+'</span><span class="c" aria-hidden="true">×0</span>';
+  var hold=null,rep=null;
+  function stop(){clearTimeout(hold);clearInterval(rep);hold=rep=null}
+  b.addEventListener("click",function(e){if(e.detail===0)dropPaint(i)}); // keyboard
+  b.addEventListener("pointerdown",function(e){
+    if(e.button)return;au();stop();dropPaint(i);
+    hold=setTimeout(function(){rep=setInterval(function(){dropPaint(i)},230)},420);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){b.addEventListener(ev,stop)});
+  window.addEventListener("blur",stop);
+  b.addEventListener("contextmenu",function(e){e.preventDefault()});
+  $("jars").appendChild(b);
+});
+$("undoBtn").addEventListener("click",function(){if(busy)return;var s=S.undo.pop();if(s){restore(s);SND.undo();dirty()}});
+$("clearBtn").addEventListener("click",function(){if(busy)return;snap();amt.fill(0);S.stir=0;halvedLock=false;S.drops=PIG.map(function(){return 0});SND.wipe();dirty()});
+// Toss half (as in Colormatching): only once the paint is mixed. First the whole dish settles to the mixed
+// colour, so the half you throw away is exactly the same colour as the half you keep. Then the knife cuts a
+// clean line through the middle of the paint, pushes the right half off the side, and the rest glides back to
+// the centre. The recipe counts are halved, and Toss half stays locked until you add another drop.
+$("halfBtn").addEventListener("click",halfOut);
+function halfOut(){
+  stats();var total=S.drops.reduce(function(p,q){return p+q},0);
+  if(busy||halvedLock||!S.mixed||!(total>0.6))return;
+  snap();busy=true;wrap.classList.add("anim");ui();
+  mixAll(halfCut);
+}
+function mixAll(done){
+  var M=S.meanL,idx=[],dev=0,i;
+  for(i=0;i<N;i++)if(amt[i]>0.02){idx.push(i);var dv=Math.abs(L0[i]-M[0])+Math.abs(L1[i]-M[1])+Math.abs(L2[i]-M[2]);if(dv>dev)dev=dv}
+  if(!idx.length||dev<0.01){done();return}
+  var n=idx.length,a0=new Float32Array(n),a1=new Float32Array(n),a2=new Float32Array(n);
+  for(var k=0;k<n;k++){i=idx[k];a0[k]=L0[i];a1[k]=L1[i];a2[k]=L2[i]}
+  var D=Math.min(700,250+dev*250),T0=performance.now();
+  (function step(now){var t=Math.min(1,(now-T0)/D),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    for(var k=0;k<n;k++){var j=idx[k];L0[j]=a0[k]+(M[0]-a0[k])*e;L1[j]=a1[k]+(M[1]-a1[k])*e;L2[j]=a2[k]+(M[2]-a2[k])*e}
+    dirty();if(t<1)requestAnimationFrame(step);else done()})(T0);
+}
+function bladeAt(bx,by,rot){var r=rot*Math.PI/180,o=GRIP*KS;knifeTo(bx-Math.sin(r)*o,by+Math.cos(r)*o,rot)}
+function halfCut(){
+  var col=new Float32Array(GW),tot=0,y0=1e9,y1=-1,x1=-1,x,y,i;
+  for(y=0;y<GH;y++)for(x=0;x<GW;x++){var a=amt[y*GW+x];if(a>0.02){col[x]+=a;tot+=a;if(y<y0)y0=y;if(y>y1)y1=y;if(x>x1)x1=x}}
+  var acc=0,cut=0;for(x=0;x<GW;x++){acc+=col[x];if(acc>=tot/2){cut=x;break}}
+  var gap=Math.max(2,Math.round(1.3*SC)),SX=function(g){return OX+g*CS},SY=function(g){return OY+g*CS};
+  var top=y0-3*SC,bot=y1+3*SC,mid=(y0+y1)/2,far=W-SX(cut)+60,cleared=top,scraped=false,chunk=null,plan=null,moved=false;
+  var ease=function(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2};
+  function shiftField(d,xa,xb){xa=Math.max(1,xa);xb=Math.min(GW-2-d,xb);var A=[amt,L0,L1,L2];
+    for(var yy=0;yy<GH;yy++){var o=yy*GW;for(var q=0;q<4;q++){var F=A[q];for(var xx=xb;xx>=xa;xx--)F[o+xx+d]=F[o+xx];for(xx=xa;xx<xa+d;xx++)F[o+xx]=0}}}
+  function makeChunk(){ // a picture of the right half, then take that paint off the dish
+    var dpr=cv.width/W,px0=SX(cut+gap),pw=Math.max(1,W-px0),c=document.createElement("canvas");
+    c.width=Math.round(pw*dpr);c.height=cv.height;c.getContext("2d").drawImage(cv,px0*dpr,0,pw*dpr,cv.height,0,0,c.width,c.height);
+    c.className="halfChunk";c.style.left=px0+"px";c.style.width=pw+"px";c.style.height=H+"px";wrap.appendChild(c);chunk=c;
+    for(var yy=0;yy<GH;yy++)for(var xx=cut;xx<GW;xx++)amt[yy*GW+xx]=0;dirty();
+  }
+  var T0=performance.now();bladeAt(SX(cut),SY(top),-6);
+  (function step(now){var t=now-T0;
+    if(t<260){bladeAt(SX(cut),SY(top),-6)}
+    else if(t<640){var k=ease((t-260)/380),gy=top+(bot-top)*k;bladeAt(SX(cut),SY(gy),-6);
+      if(!scraped){scraped=true;SND.scrape()}
+      for(var yy=Math.max(0,Math.floor(cleared));yy<=Math.min(GH-1,Math.floor(gy));yy++)for(var xx=Math.max(0,cut-gap);xx<=Math.min(GW-1,cut+gap);xx++)amt[yy*GW+xx]=0;
+      cleared=gy;dirty()}
+    else if(t<760){bladeAt(SX(cut+gap*.5),SY(mid),-24)}
+    else if(t<1180){if(!chunk){makeChunk();SND.whoosh()}var k2=ease((t-760)/420),dx=far*k2;
+      bladeAt(SX(cut+gap*.5)+dx,SY(mid)+6*k2,-24);chunk.style.transform="translateX("+dx+"px)";chunk.style.opacity=String(1-Math.max(0,(k2-.6)/.4))}
+    else if(!moved){if(chunk){chunk.remove();chunk=null}
+      if(!plan){wrap.classList.remove("anim");parkKnife();var sx=0,sw=0,lx=1e9;
+        for(var y2=0;y2<GH;y2++)for(var x2=0;x2<cut;x2++){var a2=amt[y2*GW+x2];if(a2>0.02){sx+=x2*a2;sw+=a2;if(x2<lx)lx=x2}}
+        plan={D:sw?Math.round(GW*.36-sx/sw):0,lx:lx,t:t,done:0};if(plan.D<3)moved=true;else SND.glide()}
+      var u=t-plan.t;
+      if(u>=120&&u<560){var want=Math.round(plan.D*ease((u-120)/440)),d=want-plan.done;
+        if(d>0){shiftField(d,plan.lx+plan.done-4,cut+plan.done+4);plan.done=want;dirty()}}
+      else if(u>=560)moved=true}
+    else{for(var kk=0;kk<S.drops.length;kk++)S.drops[kk]=Math.round(S.drops[kk]*50)/100;
+      busy=false;halvedLock=true;wrap.classList.remove("anim");parkKnife();needStats=true;dirty();return}
+    requestAnimationFrame(step)})(T0);
+}
+$("shuffleBtn").addEventListener("click",function(){S.round++;SND.fresh();randomTarget()});
+$("levelsBtn").addEventListener("click",function(){SND.tick();openLevels()});
+$("freeBtn").addEventListener("click",function(){$("levels").hidden=true;SND.fresh();randomTarget()});
+$("pickBtn").addEventListener("click",function(){SND.tick();var inp=$("pickInput");inp.value=r2h(S.target).toLowerCase();try{inp.showPicker?inp.showPicker():inp.click()}catch(e){inp.click()}});
+$("pickInput").addEventListener("change",function(e){S.round++;S.mode="free";SND.fresh();setTarget(h2r(e.target.value),null)});
+Array.prototype.forEach.call($("seg").children,function(b){b.addEventListener("click",function(){SND.select();setSize(+b.dataset.s)})});
+$("soundBtn").addEventListener("click",function(){au();setMuted(!muted)});
+
+var STAR='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
+function word(s){return s>=97?"Spot on!":s>=90?"So close!":s>=78?"Close":s>=60?"Getting there":"Keep at it"}
+$("doneBtn").addEventListener("click",function(){
+  stats();if(!S.mixRgb||!S.mixed)return;
+  var e=dE(S.target,S.mixRgb),score=Math.max(0,Math.round(100-e*2.5)),b=getBest();
+  if(b==null||score>b){setBest(score);$("tBest").textContent=score}
+  $("rWord").textContent=word(score);
+  $("rT").style.background=r2h(S.target);$("rY").style.background=r2h(S.mixRgb);
+  $("rMeta").textContent="Target "+r2h(S.target)+"  ·  Yours "+r2h(S.mixRgb)+"  ·  ΔE "+e.toFixed(1);
+  var stars=score>=93?3:score>=80?2:score>=60?1:0,st=$("rStars");st.innerHTML="";
+  for(var k=0;k<3;k++){var sp=document.createElement("span");sp.innerHTML=STAR;st.appendChild(sp)}
+  var rec=$("rRec"),lm=$("rLevel"),passed=true;rec.innerHTML="";
+  if(S.mode==="level"){
+    var need=levelSpec(S.level).pass;passed=score>=need;lm.hidden=false;lm.className="lvmsg "+(passed?"pass":"fail");
+    if(passed){var first=S.level>=LV.unlocked;LV.stars[S.level]=Math.max(LV.stars[S.level]||0,stars);LV.best[S.level]=Math.max(LV.best[S.level]||0,score);
+      if(first)LV.unlocked=S.level+1;saveLV();lm.textContent="Level "+S.level+" cleared!"+(first?" Level "+(S.level+1)+" unlocked.":"")}
+    else lm.textContent="You need "+need+" to pass level "+S.level+". Adjust your mix and try again.";
+    $("retryBtn").textContent="Keep mixing";$("nextBtn").textContent=passed?"Next level":"Start over";
+  }else{lm.hidden=true;$("retryBtn").textContent="Keep mixing";$("nextBtn").textContent="Next colour"}
+  var firstClear=S.mode==="level"&&passed&&lm.textContent.indexOf("unlocked")>=0,gain=score+15*stars+(firstClear?50:0);
+  var before=xpInfo(LV.xp||0);LV.xp=(LV.xp||0)+gain;saveLV();var after=xpInfo(LV.xp);
+  if(!passed){$("rRecH").textContent="The recipe is shown once you pass"}
+  else if(S.recipe){$("rRecH").textContent="How the target was made";S.recipe.forEach(function(n,i){if(!n)return;var c=document.createElement("span");c.className="rc";c.innerHTML='<i style="background:'+PIG[i].h+'"></i>'+PIG[i].n+' <b>×'+n+'</b>';rec.appendChild(c)})}
+  else $("rRecH").textContent="Your own colour, so there is no set recipe";
+  addBook({t:r2h(S.target),y:r2h(S.mixRgb),s:score,n:nameFor(S.target)});
+  $("rXpLv").textContent="Lv "+before.lv;$("rXpGain").textContent="+0 XP";$("rXpUp").hidden=true;
+  $("rXpFill").style.transition="none";$("rXpFill").style.width=(before.cur/before.need*100)+"%";void $("rXpFill").offsetWidth;$("rXpFill").style.transition="";
+  $("sheet").hidden=false;$("nextBtn").focus();
+  // count the score up, then reveal stars, sound and confetti
+  var shown=0,t0=performance.now(),dur=Math.min(900,300+score*6),lastTick=0;
+  (function up(now){
+    var k=Math.min(1,(now-t0)/dur);shown=Math.round(score*(1-Math.pow(1-k,3)));$("rScore").textContent=shown;
+    if(shown-lastTick>=6){lastTick=shown;SND.count()}
+    if(k<1)requestAnimationFrame(up);
+    else{
+      SND.score(score);
+      Array.prototype.forEach.call(st.children,function(s,i){if(i<stars)setTimeout(function(){s.classList.add("on");SND.star(i)},i*140)});
+      if(score>=85)confetti([r2h(S.target),r2h(S.mixRgb),"#F5CF0A","#D81C7A","#1C46B5","#06A88E","#ffffff"]);
+      setTimeout(function(){
+        $("rXpGain").textContent="+"+gain+" XP";$("rXpFill").style.width=(after.lv>before.lv?100:after.cur/after.need*100)+"%";SND.xp();
+        if(after.lv>before.lv)setTimeout(function(){$("rXpFill").style.transition="none";$("rXpFill").style.width="0%";void $("rXpFill").offsetWidth;
+          $("rXpFill").style.transition="";$("rXpFill").style.width=(after.cur/after.need*100)+"%";$("rXpLv").textContent="Lv "+after.lv;
+          var up=$("rXpUp");up.hidden=false;up.textContent="Level up! You're now Lv "+after.lv;SND.levelUp()},650);
+        drawXp();
+      },stars*140+250);
+    }
+  })(t0);
+});
+function readBook(){try{return JSON.parse(localStorage.getItem("dbd2-book")||"[]")}catch(e){return []}}
+function addBook(r){var b=readBook();b.unshift(r);b=b.slice(0,80);try{localStorage.setItem("dbd2-book",JSON.stringify(b))}catch(e){}}
+$("bookBtn").addEventListener("click",function(){
+  SND.tick();var b=readBook(),L=$("bookList");L.innerHTML="";
+  if(!b.length){L.innerHTML='<p class="emp">Finished colours will appear here.</p>'}
+  b.forEach(function(r){var d=document.createElement("div");d.className="it";d.innerHTML='<div class="sp"><i style="background:'+r.t+'"></i><i style="background:'+r.y+'"></i></div><b>'+r.s+'</b><span>'+r.n+'</span>';L.appendChild(d)});
+  $("book").hidden=false;
+});
+$("helpBtn").addEventListener("click",function(){SND.tick();$("help").hidden=false});
+document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",function(){SND.tick();b.closest(".sheet").hidden=true})});
+["book","help","levels"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target.id===id)$(id).hidden=true})});
+$("retryBtn").addEventListener("click",function(){SND.tick();$("sheet").hidden=true});
+$("nextBtn").addEventListener("click",function(){$("sheet").hidden=true;SND.fresh();
+  if(S.mode==="level"){if(LV.unlocked>S.level&&$("nextBtn").textContent==="Next level")startLevel(S.level+1);else{snap();wipe()}}
+  else{S.round++;randomTarget()}});
+document.addEventListener("keydown",function(e){
+  var open=document.querySelector(".sheet:not([hidden])");
+  if(open){if(e.key==="Escape")open.hidden=true;return}
+  if(e.key>="1"&&e.key<="9")dropPaint(+e.key-1);
+  else if(e.key==="z"||e.key==="Backspace"){e.preventDefault();$("undoBtn").click()}
+  else if(e.key==="m"){au();setMuted(!muted)}
+  else if(e.key==="q"||e.key==="w"||e.key==="e"){SND.select();setSize(SIZES["qwe".indexOf(e.key)])}
+});
+
+window.addEventListener("resize",resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(wrap);
+setMuted(muted);setSize(dropSize);drawXp();
+resize();
+function start(d){
+  if(d&&d.mode==="level"&&d.level)startLevel(d.level);
+  else if(d&&d.mode==="free"&&d.target&&d.target.length===3){S.round=d.round||1;S.mode="free";setTarget(d.target,d.recipe||null)}
+  else startLevel(Math.min(LV.last||1,LV.unlocked));
+  requestAnimationFrame(loop);
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return {mode:S.mode,level:S.level,round:S.round,target:S.target,recipe:S.recipe}});
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+})();
+</script>
+</body>
+</html>
